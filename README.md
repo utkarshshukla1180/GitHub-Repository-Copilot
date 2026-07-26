@@ -1,4 +1,8 @@
-# Repository Copilot
+# Repository Copilot 
+
+NOTICE:
+The dev is occupied with the end-semester examinations, so the project has not been fully deployed yet. It is expected to be deployed after the first week of August.
+thank you for patience
 
 Ask questions about any public Python GitHub repository in natural language. Paste a repository URL — it is cloned, parsed into semantic code chunks, embedded, and indexed — and then you can ask about how the code works, what a function does, or how pieces fit together, and get answers grounded strictly in the retrieved source.
 
