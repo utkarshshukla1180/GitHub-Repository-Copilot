@@ -5,3 +5,14 @@ dist-ssr
 .env
 .DS_Store
 *.log
+
+
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.pyc
+repos/
+node_modules/
+dist/
