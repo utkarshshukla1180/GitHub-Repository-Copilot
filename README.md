@@ -1,8 +1,8 @@
 # Repository Copilot 
 
-NOTICE:
-The dev is occupied with the end-semester examinations, so the project has not been fully deployed yet. It is expected to be deployed after the first week of August.
-thank you for patience
+Repository Copilot is an AI assistant for public Python GitHub repositories. It clones a repo, parses the code into semantic chunks, and answers questions about how the code works — grounded strictly in the actual source, so it describes what's really there instead of guessing.
+
+https://github.com/user-attachments/assets/b234326f-ebc5-4ac7-aff6-2c86f175d92b
 
 Ask questions about any public Python GitHub repository in natural language. Paste a repository URL — it is cloned, parsed into semantic code chunks, embedded, and indexed — and then you can ask about how the code works, what a function does, or how pieces fit together, and get answers grounded strictly in the retrieved source.
 
