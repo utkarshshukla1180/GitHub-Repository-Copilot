@@ -1,0 +1,34 @@
+# Secrets — these are set as environment variables on the host, never baked
+
+# into the image. Anyone who can pull the image can read files inside it.
+
+.env
+.env.\*
+
+# Local virtualenv — dependencies are installed inside the image instead.
+
+venv/
+.venv/
+
+# Cloned repositories from local testing. These can be hundreds of megabytes
+
+# and are recreated on demand at runtime.
+
+repos/
+
+**pycache**/
+_.pyc
+_.pyo
+
+.git/
+.github/
+
+# The frontend is deployed separately as a static build; it has no business
+
+# in the backend image.
+
+repository-copilot-frontend/
+
+.vscode/
+.idea/
+\*.md
