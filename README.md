@@ -1,4 +1,5 @@
 # Repository Copilot 
+PROJECT LINK: https://git-hub-repository-copilot-kd6w.vercel.app/
 
 Repository Copilot is an AI assistant for public Python GitHub repositories. It clones a repo, parses the code into semantic chunks, and answers questions about how the code works — grounded strictly in the actual source, so it describes what's really there instead of guessing.
 
