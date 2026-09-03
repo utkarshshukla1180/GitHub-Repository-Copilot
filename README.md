@@ -39,7 +39,7 @@ Once it finishes indexing, try asking:
 What does `app.py` do?
 ```
 ```
-What functions does `backend.py` have?
+What does the `ask_question` function in backend.py do?
 ```
 ```
 How does authentication work?
