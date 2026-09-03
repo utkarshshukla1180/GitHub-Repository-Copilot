@@ -1,114 +1,218 @@
 # 🤖 Repository Copilot
 
-Repository Copilot is an AI assistant for public Python GitHub repositories. It clones a repo, parses the code into semantic chunks, and answers questions about how the code works — grounded strictly in the actual source, so it describes what's really there instead of guessing.
+Ask questions about any public Python GitHub repository in natural language. Paste a repository URL — it is cloned, parsed into semantic code chunks, embedded, and indexed — and then you can ask how the code works, what a function does, or how pieces fit together, and get answers grounded strictly in the retrieved source.
 
-> Runs on my own repo in the demo — works with any public Python repository.
+This is a **Retrieval-Augmented Generation (RAG)** system: rather than sending a whole repository to a language model, it retrieves only the code relevant to each question and asks the model to answer from that.
 
-🔗 **Live demo:** https://git-hub-repository-copilot-kd6w.vercel.app
+---
+
+## 🔗 Live Demo
+
+**https://git-hub-repository-copilot-kd6w.vercel.app**
+
+Sign in with **Google**, or use the demo account:
+
+**Email:**
+
+```
+test@example.com
+```
+
+**Password:**
+ ```bash
+12345678
+```
+
+> The demo runs on free-tier infrastructure, so it is sized for small-to-medium Python repositories. If the backend has been idle it may take ~30–60 seconds to wake on the first request.
+
+### A repository to try
+
+Paste this in to see it work end to end (it is this project's own codebase):
+
+```
+https://github.com/utkarshshukla1180/GitHub-Repository-Copilot
+```
+
+Once it finishes indexing, try asking:
+
+```
+What does `app.py` do?
+```
+```
+What functions does `backend.py` have?
+```
+```
+How does authentication work?
+```
+```
+What happens when I clone a repository?
+```
+```
+What does the chunker do?
+```
+
+Each answer is grounded strictly in the retrieved code — and if something isn't in the code, it says so rather than inventing it.
 
 <img width="100%" alt="Repository Copilot demo" src="https://github.com/user-attachments/assets/fe81a21f-7f83-4e5a-96c0-871e5c11e4a8" />
 
 ---
 
-## ✨ Features
+## ✨ What It Does
 
-- Ask questions about any public Python repository in natural language
-- Hybrid retrieval — semantic (vector) search combined with keyword (BM25) search, fused with Reciprocal Rank Fusion
-- AST-based chunking that splits code along function, class, and method boundaries
-- Grounded answers that refuse to invent APIs not present in the retrieved code
-- Background indexing with live status, so large repos don't block the request
-- Google & email sign-in, with private per-user chat history
-
----
-
-## 🛠️ Tech Stack
-
-- **Backend:** Python, FastAPI, SQLAlchemy
-- **Retrieval:** Qdrant (vector search) + BM25, fused with RRF
-- **AI:** Google Gemini (embeddings + generation)
-- **Data & Auth:** PostgreSQL, Supabase Auth (Google OAuth)
-- **Frontend:** React, TypeScript, Vite, TanStack Query
-- **Deployment:** Render (backend), Vercel (frontend)
+- Clones a public GitHub repository and splits it into chunks along function, class, and method boundaries using Python's AST
+- Embeds each chunk and stores it in a vector database, one collection per repository
+- On each question, retrieves the most relevant chunks using a hybrid of semantic and keyword search, then expands to directly-referenced code
+- Generates an answer constrained to the retrieved code, so it describes what is actually there rather than inventing plausible-sounding APIs
+- Persists conversations per user, so chat history survives restarts and is private to each account
 
 ---
 
 ## 🧠 How It Works
 
-**Indexing (when a repository is added)**
-1. **Clone** the repository to disk
-2. **Chunk** each file with Python's AST into functions, classes, and methods
-3. **Embed** every chunk into a 768-dimensional vector
-4. **Store** the vectors in a Qdrant collection unique to that repository
+### Indexing (when a repository is added)
 
-Indexing runs in the background — the clone request returns immediately and the client polls for status until the repo is ready.
+1. **Clone** — the repository is cloned to local disk.
+2. **Chunk** — each source file is parsed with Python's `ast` module and split into standalone functions, async functions, classes, and individual methods. Each chunk keeps its name, type, file path, and exact source.
+3. **Embed** — every chunk is sent to the embedding API and turned into a 768-dimensional vector that captures its meaning. Chunks are embedded in batches to stay within API limits.
+4. **Store** — the vectors are written to the repository's own collection in the vector store.
 
-**Answering a question**
-1. **Rewrite** the question into a standalone query using recent chat context
-2. **Retrieve** with hybrid search — vector + BM25, fused with RRF
-3. **Expand** to functions the top chunks directly call
-4. **Generate** an answer from the retrieved code, with instructions not to speculate
+Indexing a real repository takes minutes, which is longer than a web request is allowed to run on most hosts. So the request that starts it returns immediately, indexing continues in the background, and the client polls a status endpoint until the repository is ready.
 
----
+### Answering a question
 
-## 📁 Project Structure
-```
-├── app.py                        # FastAPI app — endpoints, auth, background indexing
-├── backend.py                    # Orchestrates indexing and question-answering
-├── chunker.py                    # AST-based code chunking
-├── embeddings.py                 # Gemini embedding calls (batched)
-├── vector_store.py               # Qdrant client + per-repo collections
-├── auth.py                       # Supabase token verification
-├── retrieval/                    # hybrid search, BM25, RRF, dependency expansion
-├── llm/                          # provider layer + generation
-├── database/                     # SQLAlchemy models and CRUD
-└── repository-copilot-frontend/  # React + TypeScript frontend
-```
+1. **Rewrite** — the question is rewritten into a standalone query using recent conversation context, so follow-ups like "what does it call?" resolve correctly.
+2. **Hybrid retrieval** — the query runs through two searches at once:
+   - **Semantic search** finds chunks whose meaning matches the question, even when the wording differs.
+   - **Keyword search (BM25)** finds chunks that share exact identifiers — function names, file names.
+
+   The two ranked lists are merged with **Reciprocal Rank Fusion**, which rewards chunks that both methods agree on.
+
+3. **Dependency expansion** — for the top chunks, functions they call are pulled in too, so an explanation can reference code the retrieved function depends on.
+4. **Generate** — the retrieved code is assembled into context and sent to the language model with instructions to answer only from that code and never speculate about anything not shown.
+
+Every question costs two model calls: one to rewrite, one to answer.
 
 ---
 
-## 🚀 Run Locally
+## 🏗️ Architecture
 
-**Backend**
+```
+React frontend  ──►  FastAPI backend  ──►  Vector store (per-repo collections)
+   (auth, chat)         (orchestration)  ──►  Language + embedding API
+        |                     |
+        +---- auth token -----+--►  PostgreSQL (repos, chats, messages)
+```
+
+Every external service is hosted, so the backend itself is **stateless** apart from short-lived caches. It can restart or run as multiple instances without losing anything — conversations live in Postgres, vectors live in the vector store.
+
+### Key design decisions
+
+- **One vector collection per repository.** A shared collection would let one repository's code surface in another's answers. Separate collections keep retrieval isolated.
+- **Repositories are shared, conversations are private.** Repositories are public GitHub projects, so indexing one serves every user and avoids re-embedding the same code. Chats carry an owner and are only ever read back for that owner.
+- **The vector store is the source of truth for code.** Chunks are read back out of it at query time rather than held in server memory, so a restart never requires re-cloning.
+- **Answers are constrained to retrieved code.** The generation prompt forbids speculation and external examples, so the assistant states what is and isn't present rather than guessing.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Tools |
+| --- | --- |
+| **Backend** | Python, FastAPI, SQLAlchemy |
+| **Retrieval** | Qdrant (vector search) + BM25, fused with Reciprocal Rank Fusion |
+| **AI** | Google Gemini (embeddings + generation) |
+| **Data & Auth** | PostgreSQL, Supabase Auth (email/password + Google OAuth) |
+| **Frontend** | React, TypeScript, Vite, TanStack Query |
+| **Deployment** | Render (backend), Vercel (frontend) |
+
+---
+
+## 🚀 Running Locally
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js 18+
+- `git` on your PATH (the app shells out to it to clone repositories)
+- Accounts for the vector store (Qdrant), database/auth provider (Supabase), and the AI API (Gemini)
+
+### Backend
+
 ```bash
 pip install -r requirements.txt
-# create a .env with DATABASE_URL, GEMINI_API_KEY, QDRANT_URL, etc.
+```
+
+Create a `.env` in the project root:
+
+```
+DATABASE_URL=postgresql+psycopg://...
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-flash-latest
+EMBEDDING_MODEL=gemini-embedding-001
+EMBEDDING_DIM=768
+QDRANT_URL=...
+QDRANT_API_KEY=...
+SUPABASE_URL=...
+SUPABASE_ANON_KEY=...
+ALLOWED_ORIGINS=http://localhost:5173
+```
+
+```bash
 uvicorn app:app --reload
 ```
-API runs at `http://localhost:8000` (interactive docs at `/docs`).
 
-**Frontend**
+The API serves at `http://localhost:8000`, with interactive docs at `/docs`.
+
+### Frontend
+
 ```bash
 cd repository-copilot-frontend
 npm install
-# create a .env with VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+```
+
+Create a `.env` in the frontend folder:
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+```bash
 npm run dev
 ```
-App runs at `http://localhost:5173`.
+
+The app serves at `http://localhost:5173`.
 
 ---
 
-## 💬 Try Asking
+## 📡 Endpoints
 
-Once a Python repo is indexed:
-- "What does this library do?"
-- "How does the main class work?"
-- "How does a query get executed?"
+| Method | Path                        | Purpose                                          |
+| ------ | --------------------------- | ------------------------------------------------ |
+| `POST` | `/clone`                    | Start indexing a repository; returns immediately |
+| `GET`  | `/repositories/{id}/status` | Poll indexing progress                           |
+| `POST` | `/chat`                     | Ask a question about a repository                |
+| `GET`  | `/chats/{id}/messages`      | Load a conversation transcript                   |
+| `GET`  | `/sessions`                 | List the signed-in user's chats                  |
+| `GET`  | `/health`                   | Liveness check                                   |
 
-It answers from the retrieved code — and if something isn't in the code, it says so rather than making it up.
+All except `/health` require a valid auth token.
 
 ---
 
 ## ⚠️ Limitations
 
-- **Python only** — chunking uses Python's AST, so non-Python repos produce no context to answer from
-- **Free-tier quotas** — very large repositories can exhaust the daily embedding quota during indexing
-- **No incremental re-indexing** — a repo indexed once doesn't pick up later commits without being re-added
+- **Python only.** Chunking uses Python's AST, so non-Python repositories index to nothing and produce no context to answer from. Extending to other languages would mean a language-agnostic parser such as tree-sitter.
+- **Free-tier quotas.** Large repositories can exhaust the daily embedding quota during indexing.
+- **Module-level code isn't chunked.** Imports and top-level constants live outside functions and classes, so questions about them can't be answered from retrieval.
+- **No incremental re-indexing.** A repository indexed once doesn't pick up later commits without being re-added.
 
 ---
 
-## 🎯 Future Improvements
+## 🎯 Possible Next Steps
 
-- Language-agnostic chunking with tree-sitter (support beyond Python)
+- Language-agnostic chunking with tree-sitter
 - A persistent dependency graph in place of regex-based expansion
 - Incremental re-indexing keyed on commit hash
 - Streaming responses from the model
