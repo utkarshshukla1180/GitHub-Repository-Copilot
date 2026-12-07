@@ -4,167 +4,253 @@
 
 @layer base {
   * {
-    @apply border-hairline;
+    @apply border-line;
   }
   html,
   body,
   #root {
     height: 100%;
   }
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    font-feature-settings: 'ss02';
+  }
   ::selection {
-    background: rgba(124, 106, 239, 0.35);
+    background: rgba(130, 200, 200, 0.28);
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid #82c8c8;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer utilities {
-  .glass {
-    background: rgba(18, 21, 27, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #2b302e transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #262b35;
+    background: #2b302e;
+    border: 3px solid transparent;
+    background-clip: padding-box;
     border-radius: 999px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: #333a47;
+    background-color: #3a403d;
   }
   .skeleton-shimmer {
     background-image: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.03) 0%,
-      rgba(255, 255, 255, 0.07) 20%,
-      rgba(255, 255, 255, 0.03) 40%
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.04) 20%,
+      rgba(255, 255, 255, 0) 40%
     );
     background-size: 200% 100%;
   }
   .caret {
     display: inline-block;
-    width: 2px;
-    height: 1em;
+    width: 0.5ch;
+    height: 1.05em;
     background: currentColor;
     margin-left: 2px;
     vertical-align: text-bottom;
   }
 }
 
-/* Markdown / prose styling for AI answers */
+/* Answer prose. Answers are read like documentation, so they get a slightly
+   larger size and longer leading than the surrounding UI chrome. */
 .md-content {
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
-  color: #dfe2e9;
+  color: #d9dcd8;
+  overflow-wrap: anywhere;
 }
 .md-content > *:first-child {
   margin-top: 0;
 }
+.md-content > *:last-child {
+  margin-bottom: 0;
+}
 .md-content p {
-  margin: 0.6em 0;
+  margin: 0.75em 0;
+}
+.md-content strong {
+  color: #eceeea;
+  font-weight: 600;
 }
 .md-content h1,
 .md-content h2,
-.md-content h3 {
-  font-family: 'Space Grotesk', sans-serif;
+.md-content h3,
+.md-content h4 {
   font-weight: 600;
-  color: #f2f3f6;
-  margin: 1.1em 0 0.5em;
+  color: #eceeea;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  margin: 1.6em 0 0.5em;
 }
 .md-content h1 {
   font-size: 1.25rem;
 }
 .md-content h2 {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
-.md-content h3 {
+.md-content h3,
+.md-content h4 {
   font-size: 1rem;
 }
 .md-content ul,
 .md-content ol {
-  margin: 0.5em 0;
-  padding-left: 1.4em;
+  margin: 0.75em 0;
+  padding-left: 1.35em;
+}
+.md-content ul {
+  list-style: disc;
+}
+.md-content ol {
+  list-style: decimal;
 }
 .md-content li {
-  margin: 0.25em 0;
+  margin: 0.3em 0;
+  padding-left: 0.2em;
+}
+.md-content li::marker {
+  color: #7a807c;
+}
+/* Only the top level of a list carries a marker; nested items are already
+   set apart by their indent, so a second row of dots is just noise. */
+.md-content li ul {
+  list-style: none;
+  padding-left: 1em;
+}
+.md-content li ul > li {
+  padding-left: 0;
 }
 .md-content a {
-  color: hsl(192, 100%, 76%);
+  color: #82c8c8;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: rgba(130, 200, 200, 0.4);
+  text-underline-offset: 3px;
+}
+.md-content a:hover {
+  text-decoration-color: currentColor;
 }
 .md-content blockquote {
-  border-left: 2px solid hsl(192, 100%, 76%);;
-  padding-left: 0.9em;
-  color: #9ba3b4;
-  margin: 0.6em 0;
+  border-left: 2px solid #353a38;
+  padding-left: 1em;
+  color: #a4a9a5;
+  margin: 0.9em 0;
+}
+.md-content hr {
+  border: 0;
+  border-top: 1px solid #272b2a;
+  margin: 1.5em 0;
 }
 .md-content table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
-  margin: 0.8em 0;
-  font-size: 0.88rem;
+  margin: 1em 0;
+  font-size: 0.875rem;
 }
 .md-content th,
 .md-content td {
-  border: 1px solid #262b35;
-  padding: 0.45em 0.7em;
+  border-bottom: 1px solid #272b2a;
+  padding: 0.5em 1em 0.5em 0;
   text-align: left;
+  vertical-align: top;
 }
 .md-content th {
-  background: #1b1f27;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 500;
+  font-weight: 600;
+  color: #eceeea;
+  border-bottom-color: #353a38;
 }
 .md-content :not(pre) > code {
-  background: #1b1f27;
-  border: 1px solid #262b35;
-  border-radius: 5px;
-  padding: 0.1em 0.4em;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85em;
-  color: #e8a33d;
+  /* Teal, no chip: the monospace face and colour alone mark it as code. */
+  background: none;
+  padding: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.86em;
+  color: #8fd0d3;
 }
 .md-content pre {
-  background: #0d0f14;
-  border: 1px solid #262b35;
-  border-radius: 10px;
-  padding: 0.9em 1em;
+  background: #181b1a;
+  border: 1px solid #272b2a;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
-  margin: 0.7em 0;
-  font-size: 0.85rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
 .md-content pre code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   background: none;
-  border: none;
   padding: 0;
-  color: #dfe2e9;
+  color: #d9dcd8;
 }
 
-/* Minimal highlight.js theme tuned to our palette */
+/* Syntax colours: low-saturation, so code is legible without turning every
+   answer into a light show. Keywords carry the accent; strings are warm. */
 .hljs-keyword,
 .hljs-selector-tag,
-.hljs-literal {
-  color: hsl(192, 100%, 76%);;
+.hljs-literal,
+.hljs-built_in {
+  color: #82c8c8;
 }
 .hljs-string,
-.hljs-title {
-  color: #e8a33d;
+.hljs-regexp {
+  color: #a8cf9b;
 }
-.hljs-comment {
-  color: #5c6472;
+.hljs-comment,
+.hljs-quote {
+  color: #6b716d;
   font-style: italic;
 }
 .hljs-number,
-.hljs-attr {
-  color: #3fb950;
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable {
+  color: #d99c7e;
 }
-.hljs-function,
-.hljs-title.function_ {
-  color: #6cd4ff;
+.hljs-title,
+.hljs-title.function_,
+.hljs-function .hljs-title,
+.hljs-section {
+  color: #a9c7f0;
+}
+.hljs-type,
+.hljs-title.class_ {
+  color: #9fd3a6;
+}
+.hljs-meta,
+.hljs-tag,
+.hljs-name {
+  color: #a4a9a5;
+}
+.hljs-addition {
+  color: #4cb782;
+}
+.hljs-deletion {
+  color: #e5675b;
 }

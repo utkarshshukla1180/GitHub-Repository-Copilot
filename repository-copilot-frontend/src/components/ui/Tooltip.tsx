@@ -13,18 +13,18 @@ export function Tooltip({
   side?: 'top' | 'bottom' | 'left' | 'right'
 }) {
   return (
-    <TooltipPrimitive.Root delayDuration={300}>
+    <TooltipPrimitive.Root delayDuration={400}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
           className={cn(
-            'z-50 rounded-md border border-hairline bg-elevated2 px-2.5 py-1.5 text-xs text-text-hi shadow-glass animate-fade-in'
+            'z-50 rounded-md bg-raised px-2 py-1 text-xs text-fg shadow-pop animate-fade-in'
           )}
         >
           {content}
-          <TooltipPrimitive.Arrow className="fill-elevated2" />
+          <TooltipPrimitive.Arrow className="fill-raised" />
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

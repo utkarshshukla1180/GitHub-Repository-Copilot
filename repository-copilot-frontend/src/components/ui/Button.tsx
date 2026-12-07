@@ -3,23 +3,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink',
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40',
   {
     variants: {
       variant: {
-        primary:
-          'bg-violet text-white shadow-soft hover:bg-violet-bright active:bg-violet-dim',
-        secondary:
-          'bg-elevated text-text-hi border border-hairline hover:bg-elevated2',
-        ghost: 'text-text-mid hover:text-text-hi hover:bg-elevated',
-        outline: 'border border-hairline text-text-hi hover:bg-elevated',
-        danger: 'bg-gitred/15 text-gitred hover:bg-gitred/25 border border-gitred/30',
+        primary: 'bg-accent text-white hover:bg-accent-hover',
+        secondary: 'border border-line-strong bg-surface text-fg hover:bg-raised',
+        ghost: 'text-fg-muted hover:bg-raised hover:text-fg',
+        danger: 'border border-err/30 bg-err/10 text-err hover:bg-err/20',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-10 px-4',
-        lg: 'h-12 px-6 text-base',
+        sm: 'h-8 px-3 text-[13px]',
+        md: 'h-9 px-3.5',
+        lg: 'h-11 px-5',
         icon: 'h-9 w-9',
+        'icon-sm': 'h-8 w-8',
       },
     },
     defaultVariants: {
@@ -39,3 +37,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   )
 )
 Button.displayName = 'Button'
+
+/** Square icon button for chrome (sidebar, top bar). Always pass aria-label. */
+export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  ({ className, ...props }, ref) => (
+    <button
+      ref={ref}
+      className={cn(
+        'flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-raised hover:text-fg',
+        className
+      )}
+      {...props}
+    />
+  )
+)
+IconButton.displayName = 'IconButton'

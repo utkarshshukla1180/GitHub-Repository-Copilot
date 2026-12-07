@@ -161,3 +161,10 @@ export async function fetchSessions(): Promise<Session[]> {
     throw classifyError(error)
   }
 }
+export async function deleteSession(sessionId: string): Promise<void> {
+  try {
+    await apiClient.delete(`/chats/${sessionId}`)
+  } catch (error) {
+    throw classifyError(error)
+  }
+}

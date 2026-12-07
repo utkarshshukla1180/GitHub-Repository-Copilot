@@ -9,25 +9,43 @@ export function DialogContent({
   className,
   children,
   title,
+  placement = 'center',
 }: {
   className?: string
   children: React.ReactNode
   title: string
+  /** 'sidebar' opens it beside the sidebar, lined up with the sidebar's footer. */
+  placement?: 'center' | 'sidebar'
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
-      <DialogPrimitive.Content
+      <DialogPrimitive.Overlay
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl2 border border-hairline bg-panel p-6 shadow-glass animate-fade-in',
+          'fixed inset-0 z-50 animate-fade-in',
+          placement === 'sidebar' ? 'bg-black/40' : 'bg-black/70'
+        )}
+      />
+      <DialogPrimitive.Content
+        aria-describedby={undefined}
+        className={cn(
+          'fixed z-50 rounded-xl bg-surface p-6 shadow-pop animate-pop-in focus:outline-none',
+          placement === 'center' &&
+            'left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2',
+          // --sidebar-w is published by the Sidebar, so this tracks its
+          // current (resizable) width.
+          placement === 'sidebar' &&
+            'bottom-3 left-[calc(var(--sidebar-w,0px)+0.75rem)] w-[min(28rem,calc(100vw-var(--sidebar-w,0px)-1.5rem))]',
           className
         )}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <DialogPrimitive.Title className="font-display text-lg font-semibold text-text-hi">
+        <div className="mb-5 flex items-center justify-between">
+          <DialogPrimitive.Title className="text-base font-semibold text-fg">
             {title}
           </DialogPrimitive.Title>
-          <DialogPrimitive.Close className="rounded-md p-1 text-text-mid hover:bg-elevated hover:text-text-hi">
+          <DialogPrimitive.Close
+            aria-label="Close"
+            className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-md text-fg-subtle hover:bg-raised hover:text-fg"
+          >
             <X className="h-4 w-4" />
           </DialogPrimitive.Close>
         </div>

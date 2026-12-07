@@ -58,10 +58,24 @@ def _verify_with_supabase(token: str) -> dict:
 
 def get_current_user(authorization: str = Header(default="")) -> dict:
     """
-    FastAPI dependency. Add to any endpoint that requires a signed-in user:
-
-        @app.post("/clone")
-        def clone_repo(..., user: dict = Depends(get_current_user)):
+    Extract and validate the JWT token from the Authorization header.
+    
+    Header format: "Bearer <token>"
+    - Header(default="") tells FastAPI to read from the Authorization header
+    - If no header is sent, authorization defaults to empty string ""
+    
+    .startswith("Bearer ") checks if the header begins with "Bearer "
+    - If not, token format is invalid → 401 error
+    
+    [7:] extracts everything after "Bearer " (7 characters)
+    - "Bearer token123" → extracts "token123"
+    
+    _verify_with_supabase(token) sends the token to Supabase for validation
+    - If invalid → Supabase returns None → 401 error
+    - If valid → Supabase returns user dict → return it to route
+    
+    This function is called automatically by FastAPI via Depends(get_current_user)
+    whenever a route declares: user: CurrentUserDep
     """
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise HTTPException(

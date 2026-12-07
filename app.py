@@ -1,4 +1,5 @@
 import os
+import shutil
 import traceback
 
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
@@ -256,6 +257,61 @@ def get_chat_messages(
         {"role": m.role, "content": m.content, "created_at": m.created_at}
         for m in messages
     ]
+
+
+@app.delete("/chats/{chat_id}", status_code=204)
+def delete_chat(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
+):
+    """
+    Removes one of the user's chats and its messages.
+
+    Repositories are shared between users, so the repository itself (its row,
+    its Qdrant collection and its cloned files) is only removed once no chat
+    from any user points at it any more.
+    """
+    chat = crud.get_owned_chat(db, chat_id, user["id"])
+    if chat is None:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+
+    repository_id = chat.repository_id
+    crud.delete_chat(db, chat.id)
+
+    remove_repository_if_unused(db, repository_id)
+
+
+def remove_repository_if_unused(db: Session, repository_id: int) -> None:
+    repository = crud.get_repository(db, repository_id)
+    if repository is None:
+        return
+
+    if crud.list_chats_for_repository(db, repository_id):
+        return   # someone else still uses it
+
+    # A background job is writing to this collection right now; deleting it
+    # underneath would break that job. It gets cleaned up on a later delete.
+    if repository.index_status == INDEX_RUNNING:
+        return
+
+    collection_name = repository.qdrant_collection
+    repo_name = repository.repo_name
+
+    # Vectors first. If this fails the row is still removed: a leftover
+    # collection is harmless, because re-adding the repository reuses it.
+    try:
+        delete_collection(collection_name)
+    except Exception:
+        traceback.print_exc()
+
+    crud.delete_repository(db, repository_id)
+
+    # Clones live in repos/<name>, keyed by name only, so leave the folder if
+    # another repository with the same name still exists.
+    others = [r for r in crud.list_repositories(db) if r.repo_name == repo_name]
+    if not others:
+        shutil.rmtree(os.path.join("repos", repo_name), ignore_errors=True)
 
 
 @app.get("/sessions")

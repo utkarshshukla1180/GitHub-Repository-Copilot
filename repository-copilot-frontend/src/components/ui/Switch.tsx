@@ -15,11 +15,11 @@ export function Switch({
       checked={checked}
       onCheckedChange={onCheckedChange}
       className={cn(
-        'relative h-5 w-9 shrink-0 rounded-full bg-elevated2 border border-hairline transition-colors data-[state=checked]:bg-violet',
+        'relative h-5 w-9 shrink-0 rounded-full bg-raised border border-line-strong transition-colors data-[state=checked]:bg-accent',
         className
       )}
     >
-      <SwitchPrimitive.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-white shadow-soft transition-transform data-[state=checked]:translate-x-[18px]" />
+      <SwitchPrimitive.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-white transition-transform data-[state=checked]:translate-x-[18px]" />
     </SwitchPrimitive.Root>
   )
 }

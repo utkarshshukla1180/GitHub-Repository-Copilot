@@ -19,7 +19,8 @@ test@example.com
 ```
 
 **Password:**
- ```bash
+
+```bash
 12345678
 ```
 
@@ -38,15 +39,19 @@ Once it finishes indexing, try asking:
 ```
 What does `app.py` do?
 ```
+
 ```
 What does the `ask_question` function in backend.py do?
 ```
+
 ```
 How does authentication work?
 ```
+
 ```
 What happens when I clone a repository?
 ```
+
 ```
 What does the chunker do?
 ```
@@ -116,14 +121,14 @@ Every external service is hosted, so the backend itself is **stateless** apart f
 
 ## 🛠️ Tech Stack
 
-| Layer | Tools |
-| --- | --- |
-| **Backend** | Python, FastAPI, SQLAlchemy |
-| **Retrieval** | Qdrant (vector search) + BM25, fused with Reciprocal Rank Fusion |
-| **AI** | Google Gemini (embeddings + generation) |
-| **Data & Auth** | PostgreSQL, Supabase Auth (email/password + Google OAuth) |
-| **Frontend** | React, TypeScript, Vite, TanStack Query |
-| **Deployment** | Render (backend), Vercel (frontend) |
+| Layer           | Tools                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| **Backend**     | Python, FastAPI, SQLAlchemy                                      |
+| **Retrieval**   | Qdrant (vector search) + BM25, fused with Reciprocal Rank Fusion |
+| **AI**          | Google Gemini (embeddings + generation)                          |
+| **Data & Auth** | PostgreSQL, Supabase Auth (email/password + Google OAuth)        |
+| **Frontend**    | React, TypeScript, Vite, TanStack Query                          |
+| **Deployment**  | Render (backend), Vercel (frontend)                              |
 
 ---
 
