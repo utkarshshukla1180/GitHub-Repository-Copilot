@@ -5,13 +5,6 @@ import { MessageInput } from './MessageInput'
 import { useChat } from '@/hooks/useChat'
 import type { Session } from '@/types/Session'
 
-const STARTER_QUESTIONS = [
-  'Give me a tour of the folder structure',
-  'Where does a request enter the app?',
-  'How is configuration loaded?',
-  'Which parts have tests, and which don’t?',
-]
-
 export function ChatWindow({ session }: { session: Session }) {
   const { messages, send, regenerate, vote, isThinking, phase, error } = useChat(session.id)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -34,18 +27,6 @@ export function ChatWindow({ session }: { session: Session }) {
                 The repository is indexed. Ask about architecture, a specific function, or how two
                 files relate.
               </p>
-              <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                {STARTER_QUESTIONS.map((q) => (
-                  <button
-                    key={q}
-                    onClick={() => send(q)}
-                    disabled={isThinking}
-                    className="rounded-lg border px-4 py-3 text-left text-sm text-fg-muted transition-colors hover:border-line-strong hover:bg-surface hover:text-fg disabled:opacity-50"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 
