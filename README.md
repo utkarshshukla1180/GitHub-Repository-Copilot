@@ -8,7 +8,7 @@ This is a **Retrieval-Augmented Generation (RAG)** system: rather than sending a
 
 ## 🔗 Live Demo
 
-**https://git-hub-repository-copilot-kd6w.vercel.app**
+**https://git-hub-repository-copilot-3eth.vercel.app/#**
 
 Sign in with **Google**, or use the demo account:
 
