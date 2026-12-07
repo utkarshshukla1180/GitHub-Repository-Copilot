@@ -15,6 +15,8 @@ interface RepositoryCardProps {
   url: string
   active: boolean
   messageCount: number
+  /** Show "owner/" before the name; the sidebar turns this on when it is wide. */
+  showOwner: boolean
   onClick: () => void
   /** Resolves when the server has deleted it; rejects with a message to show. */
   onDelete: () => Promise<void>
@@ -31,6 +33,7 @@ export function RepositoryCard({
   url,
   active,
   messageCount,
+  showOwner,
   onClick,
   onDelete,
 }: RepositoryCardProps) {
@@ -70,7 +73,7 @@ export function RepositoryCard({
           <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent-fg" />
         )}
         <span className="min-w-0 flex-1 truncate">
-          {owner && <span className="text-fg-subtle">{owner}/</span>}
+          {showOwner && owner && <span className="text-fg-subtle">{owner}/</span>}
           {name}
         </span>
       </button>

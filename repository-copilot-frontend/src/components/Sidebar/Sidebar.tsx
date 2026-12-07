@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils'
 
 const REPO_URL = 'https://github.com/UTTI-BHAI/GitHub-Repository-Copilot'
 
+// Below this width the sidebar shows just the repository name; wider, it has
+// room for the full owner/name.
+const SHOW_OWNER_FROM = 320
+
 const footerItem =
   'flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-muted transition-colors hover:bg-surface hover:text-fg'
 
@@ -171,6 +175,7 @@ export function Sidebar({ loadingSessions }: { loadingSessions: boolean }) {
                     url={session.url}
                     active={session.id === activeSessionId && !showRepositoryInput}
                     messageCount={histories[session.id]?.length || 0}
+                    showOwner={width >= SHOW_OWNER_FROM}
                     onClick={() => {
                       setActiveSessionId(session.id)
                       setShowRepositoryInput(false)
