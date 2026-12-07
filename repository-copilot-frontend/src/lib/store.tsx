@@ -36,6 +36,7 @@ interface AppState {
   updateMessage: (sessionId: string, messageId: string, patch: Partial<ChatMessage>) => void
   removeMessage: (sessionId: string, messageId: string) => void
   setSessionHistory: (sessionId: string, messages: ChatMessage[]) => void
+  removeSession: (sessionId: string) => void
   sidebarCollapsed: boolean
   setSidebarCollapsed: (v: boolean) => void
   rightPanelOpen: boolean
@@ -107,6 +108,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           ...prev,
           [sessionId]: messages,
         })),
+      // Drops a session and its cached transcript. If it was open, the most
+      // recent remaining session takes its place, or the add screen if none.
+      removeSession: (sessionId) => {
+        const remaining = sessions.filter((s) => s.id !== sessionId)
+        setSessions(remaining)
+        setHistories((prev) => {
+          const next = { ...prev }
+          delete next[sessionId]
+          return next
+        })
+        if (activeSessionId === sessionId) {
+          const fallback = remaining[remaining.length - 1]
+          setActiveSessionId(fallback ? fallback.id : null)
+          setShowRepositoryInput(!fallback)
+        }
+      },
       sidebarCollapsed,
       setSidebarCollapsed,
       rightPanelOpen,

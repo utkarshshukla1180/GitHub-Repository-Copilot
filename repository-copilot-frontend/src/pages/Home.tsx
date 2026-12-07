@@ -1,5 +1,5 @@
-import { GitBranch } from 'lucide-react'
 import { Sidebar } from '@/components/Sidebar/Sidebar'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { TopBar } from '@/components/TopBar/TopBar'
 import { RepositoryInput } from '@/components/RepositoryInput/RepositoryInput'
 import { LoadingScreen } from '@/components/LoadingScreen/LoadingScreen'
@@ -11,57 +11,54 @@ import { useAppState } from '@/lib/store'
 
 export function Home() {
   const { isLoading: loadingSessions } = useSessions()
-  const {
-  sessions,
-  activeSessionId,
-  rightPanelOpen,
-  showRepositoryInput,
-} = useAppState()
-  const { clone, stage, stageLabel, error, isCloning, reset } = useCloneRepository()
+  const { sessions, activeSessionId, rightPanelOpen, showRepositoryInput } = useAppState()
+  const { clone, stage, error, isCloning } = useCloneRepository()
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null
   const showHero = showRepositoryInput
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-ink">
+    <div className="flex h-dvh w-full overflow-hidden bg-canvas text-fg">
       <Sidebar loadingSessions={loadingSessions} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!showHero && <TopBar session={activeSession} thinking={false} />}
+        {!showHero && <TopBar session={activeSession} />}
 
         <div className="flex min-h-0 flex-1">
-          <div className="flex min-h-0 flex-1 flex-col">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
             {showHero ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
-                <div className="flex flex-col items-center gap-3 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet/15 shadow-glow">
-                    <GitBranch className="h-6 w-6 text-violet-bright" />
+              <div className="flex flex-1 overflow-y-auto scrollbar-thin">
+                <div className="m-auto w-full max-w-xl px-6 py-16">
+                  <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                    <BrandMark className="h-6 w-6 text-white" />
                   </div>
-                  <h1 className="font-display text-3xl font-semibold tracking-tight text-text-hi md:text-4xl">
-                    Repository Copilot
+                  <h1 className="max-w-[24ch] text-2xl font-medium leading-tight tracking-[-0.015em] text-fg sm:text-[1.75rem]">
+                    Read code like you wrote it.
                   </h1>
-                  <p className="max-w-md text-sm text-text-mid">
-                    Paste a public GitHub repository. It gets cloned, chunked, embedded, and indexed —
-                    then you can ask it anything.
-                  </p>
+
+                  <div className="mt-6">
+                    <RepositoryInput
+                      onSubmit={(url) => clone(url)}
+                      disabled={isCloning}
+                      errorMessage={error?.message}
+                    />
+                  </div>
+
+                  {isCloning && (
+                    <div className="mt-8 border-t pt-6">
+                      <LoadingScreen stage={stage} />
+                    </div>
+                  )}
                 </div>
-
-                <RepositoryInput
-                  onSubmit={(url) => clone(url)}
-                  disabled={isCloning}
-                  errorMessage={error?.message}
-                />
-
-                {isCloning && <LoadingScreen stage={stage} />}
               </div>
             ) : activeSession ? (
               <ChatWindow key={activeSession.id} session={activeSession} />
             ) : (
-              <div className="flex flex-1 items-center justify-center text-sm text-text-low">
-                Select a repository from the sidebar to continue.
+              <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-fg-subtle">
+                Pick a repository from the sidebar, or add a new one.
               </div>
             )}
-          </div>
+          </main>
 
           {!showHero && rightPanelOpen && <RepositoryInfoPanel session={activeSession} />}
         </div>

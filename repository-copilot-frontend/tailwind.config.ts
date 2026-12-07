@@ -1,58 +1,64 @@
 import type { Config } from 'tailwindcss'
 
+// One stepped neutral scale. Each step has exactly one job, so a surface's
+// colour tells you where it sits in the layout:
+//   rail     recessed chrome (sidebar, info panel)
+//   canvas   the reading area
+//   surface  inputs, code blocks, anything you type into or read code from
+//   raised   hover states, popovers, menus
+//   line     dividers and borders
 export default {
-  // Dark mode removed — the app ships a single light theme.
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // Warm near-blacks rather than the previous blue-tinted #0A0C10.
-        // Shifting the neutrals toward brown makes long reading sessions
-        // easier and stops the surfaces reading as glossy.
-        ink: '#1F1E1D', // app background
-        panel: '#262624', // sidebar and panels
-        elevated: '#30302E', // cards and inputs
-        elevated2: '#3A3A37', // raised surfaces
-        hairline: '#3E3E3B', // borders
-
-        // Off-white rather than pure white — pure #FFF on a dark surface
-        // glares and exaggerates contrast.
-        'text-hi': '#F5F3EE',
-        'text-mid': '#B7B4AC',
-        'text-low': '#7E7B74',
-
-        violet: {
-          DEFAULT: '#388087',  // buttons and filled surfaces
-          dim: '#2A666C',      // hover and active
-          bright: '#7CC3CB',   // icons and highlights on dark
+        rail: '#0B0C0C',
+        canvas: '#111312',
+        surface: '#181B1A',
+        raised: '#212524',
+        line: {
+          DEFAULT: '#272B2A',
+          strong: '#353A38',
         },
-        amber: {
-          DEFAULT: '#E8A33D',
-          dim: '#B8802B',
+        fg: {
+          DEFAULT: '#ECEEEA',
+          muted: '#A4A9A5',
+          subtle: '#7A807C',
         },
-        gitgreen: '#3FB950',
-        gitred: '#F85149',
+        accent: {
+          DEFAULT: '#2F7C80', // fills; white text on it passes AA
+          hover: '#378D91',
+          fg: '#82C8C8', // accent used as text or icon on dark
+          wash: 'rgba(130, 200, 200, 0.08)',
+        },
+        bubble: '#588B90', // your own messages in the chat
+        ok: '#4CB782',
+        err: '#E5675B',
       },
       fontFamily: {
-        display: ['"Space Grotesk"', 'sans-serif'],
-        body: ['"Inter"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      fontSize: {
+        '2xs': ['0.6875rem', { lineHeight: '1rem' }],
       },
       boxShadow: {
-        glass: '0 8px 32px rgba(0,0,0,0.35)',
-        soft: '0 1px 2px rgba(0,0,0,0.4)',
-        glow: '0 0 0 1px rgba(56,128,135,0.3), 0 0 24px rgba(56,128,135,0.15)',
-      },
-      backdropBlur: {
-        xs: '2px',
+        pop: '0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px #272B2A',
       },
       keyframes: {
         'fade-in': {
-          '0%': { opacity: '0', transform: 'translateY(6px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        // Uses the standalone translate/scale properties, not transform, so
+        // it composes with Tailwind's centring (-translate-x-1/2) instead of
+        // overwriting it.
+        'pop-in': {
+          '0%': { opacity: '0', translate: '0 4px', scale: '0.98' },
+          '100%': { opacity: '1', translate: '0 0', scale: '1' },
         },
         'pulse-dot': {
-          '0%, 100%': { opacity: '0.3' },
+          '0%, 100%': { opacity: '0.25' },
           '50%': { opacity: '1' },
         },
         blink: {
@@ -65,13 +71,11 @@ export default {
         },
       },
       animation: {
-        'fade-in': 'fade-in 0.35s ease-out both',
+        'fade-in': 'fade-in 0.2s ease-out both',
+        'pop-in': 'pop-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both',
         'pulse-dot': 'pulse-dot 1.4s ease-in-out infinite',
         blink: 'blink 1s step-end infinite',
         shimmer: 'shimmer 2s linear infinite',
-      },
-      borderRadius: {
-        xl2: '1.1rem',
       },
     },
   },

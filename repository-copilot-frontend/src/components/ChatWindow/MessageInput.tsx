@@ -1,6 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { SendHorizontal } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { ArrowUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface MessageInputProps {
@@ -12,16 +11,17 @@ interface MessageInputProps {
 export function MessageInput({ onSend, disabled, placeholder }: MessageInputProps) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const canSend = !!value.trim() && !disabled
 
   const submit = () => {
-    if (!value.trim() || disabled) return
+    if (!canSend) return
     onSend(value.trim())
     setValue('')
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
       submit()
     }
@@ -29,41 +29,50 @@ export function MessageInput({ onSend, disabled, placeholder }: MessageInputProp
 
   const autoGrow = (el: HTMLTextAreaElement) => {
     el.style.height = 'auto'
-    el.style.height = Math.min(el.scrollHeight, 160) + 'px'
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px'
   }
 
   return (
-    <div className="border-t border-hairline bg-panel/80 px-4 py-3 backdrop-blur-xs">
-      <div
-        className={cn(
-          'mx-auto flex max-w-3xl items-end gap-2 rounded-xl2 border border-hairline bg-elevated p-2 shadow-soft transition-shadow focus-within:shadow-glow'
-        )}
-      >
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value)
-            autoGrow(e.target)
-          }}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-          rows={1}
-          placeholder={placeholder ?? 'Ask anything about this repository...'}
-          className="max-h-40 w-full flex-1 resize-none bg-transparent px-2 py-2 text-sm text-text-hi placeholder:text-text-low focus:outline-none disabled:opacity-50"
-        />
-        <Button
-          onClick={submit}
-          disabled={disabled || !value.trim()}
-          size="icon"
-          aria-label="Send message"
+    <div className="bg-canvas px-4 pb-4 md:px-8">
+      <div className="mx-auto max-w-3xl">
+        <div
+          className="flex cursor-text items-end gap-2 rounded-xl border border-line-strong bg-surface p-2 pl-4 transition-colors focus-within:border-fg-subtle"
+          onClick={() => textareaRef.current?.focus()}
         >
-          <SendHorizontal className="h-4 w-4" />
-        </Button>
+          <label htmlFor="question" className="sr-only">
+            Ask a question about this repository
+          </label>
+          <textarea
+            id="question"
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value)
+              autoGrow(e.target)
+            }}
+            onKeyDown={handleKeyDown}
+            disabled={disabled}
+            rows={1}
+            placeholder={placeholder ?? 'Ask about this repository'}
+            className="max-h-[200px] min-h-[36px] w-full flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-fg placeholder:text-fg-subtle focus:outline-none disabled:opacity-60"
+          />
+          <button
+            onClick={submit}
+            disabled={!canSend}
+            aria-label="Send question"
+            className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+              canSend ? 'bg-accent text-white hover:bg-accent-hover' : 'bg-raised text-fg-subtle'
+            )}
+          >
+            <ArrowUp className="h-4 w-4" strokeWidth={2.25} />
+          </button>
+        </div>
+        <p className="mt-2 hidden text-center text-xs text-fg-subtle sm:block">
+          <kbd className="font-sans">Enter</kbd> to send, <kbd className="font-sans">Shift + Enter</kbd>{' '}
+          for a new line
+        </p>
       </div>
-      <p className="mx-auto mt-1.5 max-w-3xl text-center text-[11px] text-text-low">
-        Press Enter to send · Shift+Enter for a new line
-      </p>
     </div>
   )
 }

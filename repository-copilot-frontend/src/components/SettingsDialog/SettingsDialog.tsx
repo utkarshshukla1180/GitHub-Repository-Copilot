@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/Dialog'
 import { ModelSelector } from '@/components/ModelSelector/ModelSelector'
-
 import { cn } from '@/lib/utils'
 
 type Tab = 'settings' | 'about'
+
+const TAB_LABELS: Record<Tab, string> = { settings: 'Settings', about: 'About' }
 
 export function SettingsDialog({
   children,
@@ -17,45 +18,52 @@ export function SettingsDialog({
   const [tab, setTab] = useState<Tab>(defaultTab)
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (v) setTab(defaultTab) }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v)
+        if (v) setTab(defaultTab)
+      }}
+    >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent title={tab === 'settings' ? 'Settings' : 'About'}>
-        <div className="mb-4 flex gap-1 rounded-lg bg-elevated p-1">
-          {(['settings', 'about'] as Tab[]).map((t) => (
+      <DialogContent title={TAB_LABELS[tab]} placement="sidebar">
+        <div role="tablist" className="-mt-1 mb-6 flex gap-5 border-b">
+          {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
             <button
               key={t}
+              role="tab"
+              aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={cn(
-                'flex-1 rounded-md py-1.5 text-xs font-medium capitalize transition-colors',
-                tab === t ? 'bg-violet text-white' : 'text-text-mid hover:text-text-hi'
+                '-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors',
+                tab === t
+                  ? 'border-accent-fg text-fg'
+                  : 'border-transparent text-fg-subtle hover:text-fg'
               )}
             >
-              {t}
+              {TAB_LABELS[t]}
             </button>
           ))}
         </div>
 
         {tab === 'settings' ? (
-          <div className="space-y-4">
-
+          <div className="flex items-start justify-between gap-6">
             <div>
-              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-text-low">
-                Default model
-              </p>
-              <ModelSelector />
-              <p className="mt-1.5 text-xs text-text-low">
-                Additional providers are wired into the UI and will activate as backend support ships.
+              <p className="text-sm font-medium text-fg">Model</p>
+              <p className="mt-1 max-w-[30ch] text-[13px] leading-relaxed text-fg-subtle">
+                Used for every answer. More providers turn on as backend support lands.
               </p>
             </div>
+            <ModelSelector className="border border-line-strong bg-canvas" />
           </div>
         ) : (
-          <div className="space-y-3 text-sm text-text-mid">
+          <div className="space-y-4 text-sm leading-relaxed text-fg-muted">
             <p>
-              <span className="font-display font-semibold text-text-hi">Repository Copilot</span> reads,
-              indexes, and answers questions about any public GitHub repository using AST-based chunking,
-              hybrid retrieval, and an LLM grounded in your codebase.
+              Repository Copilot reads and indexes a public GitHub repository, then answers questions
+              about it. Code is split along its syntax tree, retrieved with hybrid search, and passed
+              to the model so answers stay grounded in the source.
             </p>
-            <p className="font-mono text-xs text-text-low">v1.0.0 · build 2026.07</p>
+            <p className="text-[13px] text-fg-subtle">Version 1.0.0</p>
           </div>
         )}
       </DialogContent>

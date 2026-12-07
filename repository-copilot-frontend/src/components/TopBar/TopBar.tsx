@@ -1,47 +1,65 @@
-import { CheckCircle2, ChevronRight, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import { ExternalLink, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { ModelSelector } from '@/components/ModelSelector/ModelSelector'
 import { Tooltip } from '@/components/ui/Tooltip'
+import { IconButton } from '@/components/ui/Button'
 import { useAppState } from '@/lib/store'
 import type { Session } from '@/types/Session'
 
-export function TopBar({ session, thinking }: { session: Session | null; thinking: boolean }) {
+function ownerFromUrl(url: string): string | null {
+  const match = url.match(/github\.com\/([\w.-]+)\//i)
+  return match ? match[1] : null
+}
+
+// `thinking` is kept in the signature for callers; the streaming caret in the
+// answer itself already shows that work is in progress.
+export function TopBar({ session }: { session: Session | null; thinking?: boolean }) {
   const { rightPanelOpen, setRightPanelOpen } = useAppState()
+  const owner = session ? ownerFromUrl(session.url) : null
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-hairline bg-panel/80 px-4 backdrop-blur-xs">
-      <div className="flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-text-mid">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-canvas pl-5 pr-3">
+      <div className="flex min-w-0 items-center gap-2">
         {session ? (
           <>
-            <span className="text-text-low">repo</span>
-            <ChevronRight className="h-3 w-3 text-text-low" />
-            <span className="truncate text-text-hi">{session.repo_name}</span>
-            <ChevronRight className="h-3 w-3 text-text-low" />
-            <span className="truncate text-violet-bright">
-              {thinking ? 'thinking' : 'session'}
-              {thinking && <span className="caret animate-blink text-violet-bright" />}
-            </span>
-            <span className="ml-2 hidden items-center gap-1 rounded-full bg-gitgreen/10 px-2 py-0.5 text-[11px] text-gitgreen md:flex">
-              <CheckCircle2 className="h-3 w-3" /> indexed
-            </span>
+            <h1 className="min-w-0 truncate font-mono text-sm text-fg">
+              {owner && <span className="text-fg-subtle">{owner}/</span>}
+              {session.repo_name}
+            </h1>
+            <Tooltip content="Open on GitHub" side="bottom">
+              <a
+                href={session.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open repository on GitHub"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-fg-subtle hover:bg-raised hover:text-fg"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </Tooltip>
           </>
         ) : (
-          <span className="text-text-low">No repository selected</span>
+          <span className="text-sm text-fg-subtle">No repository selected</span>
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <ModelSelector />
-        <Tooltip content={rightPanelOpen ? 'Hide repository panel' : 'Show repository panel'}>
-          <button
+        <Tooltip
+          content={rightPanelOpen ? 'Hide repository details' : 'Show repository details'}
+          side="bottom"
+        >
+          <IconButton
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-text-mid hover:bg-elevated hover:text-text-hi"
+            aria-label={rightPanelOpen ? 'Hide repository details' : 'Show repository details'}
+            aria-pressed={rightPanelOpen}
+            className="hidden xl:flex"
           >
             {rightPanelOpen ? (
               <PanelRightClose className="h-4 w-4" />
             ) : (
               <PanelRightOpen className="h-4 w-4" />
             )}
-          </button>
+          </IconButton>
         </Tooltip>
       </div>
     </header>

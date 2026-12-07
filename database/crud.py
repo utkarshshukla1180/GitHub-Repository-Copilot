@@ -232,6 +232,15 @@ def delete_chat(db: Session, chat_id: int) -> bool:
     return True
 
 
+def delete_repository(db: Session, repository_id: int) -> bool:
+    repository = get_repository(db, repository_id)
+    if repository is None:
+        return False
+    db.delete(repository)   # cascade removes any chats (and their messages) left on it
+    db.commit()
+    return True
+
+
 # ---------------------------------------------------------------------------
 # Message
 # ---------------------------------------------------------------------------

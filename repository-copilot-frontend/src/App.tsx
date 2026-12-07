@@ -35,7 +35,7 @@ export default function App() {
   }, [])
 
   if (checking) {
-    return <div className="flex min-h-screen items-center justify-center bg-base" />
+    return <div className="flex min-h-screen items-center justify-center bg-canvas" />
   }
 
   if (!session) {

@@ -1,10 +1,16 @@
 import { useEffect, useRef } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { ChatMessageBubble } from './ChatMessage'
 import { MessageInput } from './MessageInput'
-import { TypingIndicator } from './TypingIndicator'
 import { useChat } from '@/hooks/useChat'
 import type { Session } from '@/types/Session'
+
+const STARTER_QUESTIONS = [
+  'Give me a tour of the folder structure',
+  'Where does a request enter the app?',
+  'How is configuration loaded?',
+  'Which parts have tests, and which don’t?',
+]
 
 export function ChatWindow({ session }: { session: Session }) {
   const { messages, send, regenerate, vote, isThinking, phase, error } = useChat(session.id)
@@ -16,12 +22,30 @@ export function ChatWindow({ session }: { session: Session }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin px-4 py-5 md:px-10">
-        <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 pb-10 pt-8 md:px-8">
           {messages.length === 0 && (
-            <div className="rounded-xl2 border border-hairline bg-elevated px-4 py-3 text-sm text-text-mid animate-fade-in">
-              <span className="font-mono text-violet-bright">{session.repo_name}</span> is indexed and
-              ready. Ask anything — routing, architecture, a specific function, or how two files relate.
+            <div className="animate-fade-in pt-[8vh]">
+              <h2 className="text-xl font-medium tracking-tight text-fg">
+                What do you want to know about{' '}
+                <span className="font-mono text-[0.95em]">{session.repo_name}</span>?
+              </h2>
+              <p className="mt-2 text-sm text-fg-muted">
+                The repository is indexed. Ask about architecture, a specific function, or how two
+                files relate.
+              </p>
+              <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                {STARTER_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => send(q)}
+                    disabled={isThinking}
+                    className="rounded-lg border px-4 py-3 text-left text-sm text-fg-muted transition-colors hover:border-line-strong hover:bg-surface hover:text-fg disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -32,17 +56,17 @@ export function ChatWindow({ session }: { session: Session }) {
               isLatestAssistant={idx === messages.length - 1 && message.role === 'assistant'}
               onRegenerate={() => regenerate(message.id)}
               onVote={(v) => vote(message.id, v)}
+              pendingLabel={phase === 'thinking' ? 'Searching the code…' : 'Writing the answer…'}
             />
           ))}
 
-          {isThinking && phase && (
-            <TypingIndicator label={phase === 'thinking' ? 'Thinking…' : 'Generating answer…'} />
-          )}
-
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-gitred/30 bg-gitred/10 px-3 py-2 text-xs text-gitred">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              {error.message}
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-lg border border-err/30 bg-err/[0.06] px-4 py-3 text-sm text-fg"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-err" />
+              <span>{error.message}</span>
             </div>
           )}
         </div>
