@@ -104,6 +104,11 @@ def build_graph(chunks: Iterable[dict], repo_name: str, extra_files: Iterable[st
     }
 
 
+def relative_source_files(files: Iterable[str], repo_name: str) -> List[str]:
+    """Clone paths ('repos/flask/src/app.py') as paths inside the repository."""
+    return sorted({normalise_path(f, repo_name) for f in files})
+
+
 def local_source_files(repo_name: str) -> List[str]:
     """Source files from the local clone, if it is still on disk."""
     root = os.path.join("repos", repo_name)
@@ -113,14 +118,25 @@ def local_source_files(repo_name: str) -> List[str]:
 _graph_cache: Dict[str, dict] = {}
 
 
-def repository_graph(collection_name: str, repo_name: str, chunks: Optional[List[dict]] = None) -> dict:
+def repository_graph(
+    collection_name: str,
+    repo_name: str,
+    source_files: Optional[List[str]] = None,
+    chunks: Optional[List[dict]] = None,
+) -> dict:
+    """
+    The map for one repository. source_files is the list stored at indexing
+    time; without it, files that hold no functions or classes only appear if
+    the clone happens to still be on disk.
+    """
     cached = _graph_cache.get(collection_name)
     if cached is not None:
         return cached
     if chunks is None:
         from chunk_store import load_chunks
         chunks = load_chunks(collection_name)
-    graph = build_graph(chunks, repo_name, local_source_files(repo_name))
+    extra = source_files if source_files is not None else local_source_files(repo_name)
+    graph = build_graph(chunks, repo_name, extra)
     _graph_cache[collection_name] = graph
     return graph
 

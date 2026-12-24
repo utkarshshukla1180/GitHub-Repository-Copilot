@@ -20,13 +20,30 @@ import chunk_store
 import repo_graph
 
 
+def _relative_paths(files, repo_path):
+    """Paths inside the repository, e.g. 'src/app.py', for storing on its row."""
+    return repo_graph.relative_source_files(files, os.path.basename(repo_path))
+
+
+def list_source_files(url):
+    """
+    Every source file in a repository, as paths inside it.
+
+    Clones the repository if it is not already on disk. Used to fill in the
+    list for repositories indexed before it was recorded.
+    """
+    repo_path = clone_repository(url)
+    return _relative_paths(get_source_files(repo_path), repo_path)
+
+
 def index_repository(url, collection_name):
     """
     Clone, chunk, and embed a repository into its OWN Qdrant collection.
 
-    Returns the number of chunks indexed. Chunks themselves are not handed
+    Returns (chunk_count, source_files). Chunks themselves are not handed
     back — Qdrant is the source of truth, and retrieval reads from it via
-    chunk_store.
+    chunk_store. source_files lists every source file, chunked or not, for
+    the repository map; it is None when indexing was skipped.
 
     Cloning and chunking are skipped entirely when the collection is already
     populated, so re-opening an indexed repository does no filesystem work.
@@ -36,7 +53,7 @@ def index_repository(url, collection_name):
     existing = collection_point_count(collection_name)
     if existing > 0:
         print(f"{collection_name} already indexed - skipping")
-        return existing
+        return existing, None
 
     all_chunks = []
 
@@ -95,7 +112,7 @@ def index_repository(url, collection_name):
     chunk_store.invalidate(collection_name)
     repo_graph.invalidate(collection_name)
 
-    return len(all_chunks)
+    return len(all_chunks), _relative_paths(files, repo_path)
 
 
 def ask_question(query, chat_history, collection_name):

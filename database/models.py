@@ -5,6 +5,7 @@ from sqlalchemy import (
     ForeignKey,
     Text,
     DateTime,
+    JSON,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -34,6 +35,12 @@ class Repository(Base):
     index_error = Column(Text, nullable=True)
     chunk_count = Column(Integer, nullable=True)
     indexed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Every source file in the repository, as paths inside it, recorded at
+    # indexing time. The repository map needs files that hold no functions or
+    # classes (so never become chunks), and the clone on disk does not survive
+    # a restart on the host. NULL for repositories indexed before this column.
+    source_files = Column(JSON, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

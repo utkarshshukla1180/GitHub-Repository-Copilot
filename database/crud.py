@@ -77,7 +77,12 @@ def set_index_running(db: Session, repository_id: int) -> None:
     db.commit()
 
 
-def set_index_ready(db: Session, repository_id: int, chunk_count: int) -> None:
+def set_index_ready(
+    db: Session,
+    repository_id: int,
+    chunk_count: int,
+    source_files: Optional[List[str]] = None,
+) -> None:
     repository = get_repository(db, repository_id)
     if repository is None:
         return
@@ -85,6 +90,17 @@ def set_index_ready(db: Session, repository_id: int, chunk_count: int) -> None:
     repository.index_error = None
     repository.chunk_count = chunk_count
     repository.indexed_at = func.now()
+    # None means indexing was skipped: keep whatever list is already stored.
+    if source_files is not None:
+        repository.source_files = source_files
+    db.commit()
+
+
+def set_source_files(db: Session, repository_id: int, source_files: List[str]) -> None:
+    repository = get_repository(db, repository_id)
+    if repository is None:
+        return
+    repository.source_files = source_files
     db.commit()
 
 

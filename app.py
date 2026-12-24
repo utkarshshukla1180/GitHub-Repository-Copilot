@@ -5,9 +5,10 @@ import traceback
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from backend import index_repository, ask_question
+from backend import index_repository, ask_question, list_source_files
 from vector_store import (
     collection_name_for,
     normalize_github_url,
@@ -33,6 +34,13 @@ from database.models import (
 app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
+
+# create_all only creates missing tables, never missing columns, so columns
+# added after a table already exists are added here. Safe to run every start.
+with engine.begin() as connection:
+    connection.execute(
+        text("ALTER TABLE repositories ADD COLUMN IF NOT EXISTS source_files JSON")
+    )
 
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
@@ -87,9 +95,9 @@ def run_indexing(repository_id: int, url: str, collection_name: str):
     try:
         crud.set_index_running(db, repository_id)
 
-        chunk_count = index_repository(url, collection_name)
+        chunk_count, source_files = index_repository(url, collection_name)
 
-        crud.set_index_ready(db, repository_id, chunk_count)
+        crud.set_index_ready(db, repository_id, chunk_count, source_files)
         print(f"Indexed {chunk_count} chunks into {collection_name}")
 
     except Exception as exc:
@@ -277,8 +285,21 @@ def get_repository_graph(
     if repository.index_status != INDEX_READY:
         raise HTTPException(status_code=409, detail="Repository is still being indexed")
 
+    source_files = repository.source_files
+    if source_files is None:
+        # Indexed before the file list was recorded: fill it in once, so the
+        # map shows the same files on every server, clone on disk or not.
+        try:
+            source_files = list_source_files(repository.github_url)
+            crud.set_source_files(db, repository.id, source_files)
+        except Exception:
+            # Still draw the map, from the indexed code alone.
+            traceback.print_exc()
+
     try:
-        return repository_graph(repository.qdrant_collection, repository.repo_name)
+        return repository_graph(
+            repository.qdrant_collection, repository.repo_name, source_files
+        )
     except Exception:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail="Could not build the repository map")
