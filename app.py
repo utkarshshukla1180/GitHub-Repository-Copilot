@@ -15,6 +15,7 @@ from vector_store import (
 )
 
 from auth import get_current_user
+from repo_graph import repository_graph
 from database.connection import engine, Base, get_db, SessionLocal
 from database import crud, models          # noqa: F401  (import registers tables on Base)
 from database.models import (
@@ -257,6 +258,30 @@ def get_chat_messages(
         {"role": m.role, "content": m.content, "created_at": m.created_at}
         for m in messages
     ]
+
+
+@app.get("/chats/{chat_id}/graph")
+def get_repository_graph(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
+):
+    """Folders, files and file-to-file connections for the chat's repository."""
+    chat = crud.get_owned_chat(db, chat_id, user["id"])
+    if chat is None:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+
+    repository = crud.get_repository(db, chat.repository_id)
+    if repository is None:
+        raise HTTPException(status_code=404, detail="Repository not found")
+    if repository.index_status != INDEX_READY:
+        raise HTTPException(status_code=409, detail="Repository is still being indexed")
+
+    try:
+        return repository_graph(repository.qdrant_collection, repository.repo_name)
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Could not build the repository map")
 
 
 @app.delete("/chats/{chat_id}", status_code=204)

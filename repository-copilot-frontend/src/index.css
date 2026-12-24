@@ -254,3 +254,25 @@
 .hljs-deletion {
   color: #e5675b;
 }
+
+/* Repository map (React Flow) in the app's palette */
+.repo-map {
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: #181b1a;
+  --xy-controls-button-background-color-hover: #212524;
+  --xy-controls-button-color: #a4a9a5;
+  --xy-controls-button-color-hover: #eceeea;
+  --xy-controls-button-border-color: #272b2a;
+  --xy-controls-box-shadow: none;
+}
+.repo-map .react-flow__controls {
+  border: 1px solid #272b2a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.repo-map .react-flow__controls-button svg {
+  fill: currentColor;
+}
+.repo-map .react-flow__node {
+  cursor: pointer;
+}

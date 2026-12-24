@@ -1,7 +1,14 @@
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Maximize2 } from 'lucide-react'
 import type { Session } from '@/types/Session'
 import { useAppState } from '@/lib/store'
+import { cn } from '@/lib/utils'
+import { Dialog, DialogContent } from '@/components/ui/Dialog'
+import { IconButton } from '@/components/ui/Button'
+import { Tooltip } from '@/components/ui/Tooltip'
+import { RepoMap } from './RepoMap'
+
+type Tab = 'details' | 'map'
 
 function CopyValue({ value, display }: { value: string; display?: string }) {
   const [copied, setCopied] = useState(false)
@@ -26,17 +33,63 @@ function CopyValue({ value, display }: { value: string; display?: string }) {
 export function RepositoryInfoPanel({ session }: { session: Session | null }) {
   const { histories, model } = useAppState()
   const messageCount = session ? histories[session.id]?.length || 0 : 0
+  const [tab, setTab] = useState<Tab>('details')
+  const [mapExpanded, setMapExpanded] = useState(false)
+  const showMap = tab === 'map' && !!session
 
   return (
     <aside
       aria-label="Repository details"
-      className="hidden h-full w-72 shrink-0 flex-col overflow-y-auto scrollbar-thin border-l bg-rail xl:flex"
+      className={cn(
+        'hidden h-full shrink-0 flex-col border-l bg-rail xl:flex',
+        showMap ? 'w-[26rem] 2xl:w-[32rem]' : 'w-72 overflow-y-auto scrollbar-thin'
+      )}
     >
-      <div className="flex h-14 shrink-0 items-center border-b px-5">
-        <h2 className="text-sm font-semibold text-fg">Details</h2>
+      <div className="flex h-14 shrink-0 items-center justify-between border-b pl-3 pr-2">
+        <div role="tablist" aria-label="Repository panel" className="flex items-center gap-1">
+          {(['details', 'map'] as const).map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                'h-8 rounded-md px-2.5 text-sm transition-colors',
+                tab === t
+                  ? 'bg-raised font-medium text-fg'
+                  : 'text-fg-subtle hover:bg-surface hover:text-fg'
+              )}
+            >
+              {t === 'details' ? 'Details' : 'Map'}
+            </button>
+          ))}
+        </div>
+        {showMap && (
+          <Tooltip content="Open larger" side="bottom">
+            <IconButton aria-label="Open the map larger" onClick={() => setMapExpanded(true)}>
+              <Maximize2 className="h-3.5 w-3.5" />
+            </IconButton>
+          </Tooltip>
+        )}
       </div>
 
-      {!session ? (
+      {showMap ? (
+        <>
+          {/* The panel's copy unmounts while the larger one is open, so two
+              canvases never compete for the same cached data. */}
+          {!mapExpanded && <RepoMap chatId={session.id} />}
+          <Dialog open={mapExpanded} onOpenChange={setMapExpanded}>
+            <DialogContent
+              title={`${session.repo_name} map`}
+              className="flex h-[min(85vh,900px)] max-w-6xl flex-col p-0 [&>div:first-child]:mb-0 [&>div:first-child]:border-b [&>div:first-child]:px-5 [&>div:first-child]:py-3"
+            >
+              <div className="flex min-h-0 flex-1 flex-col">
+                <RepoMap chatId={session.id} />
+              </div>
+            </DialogContent>
+          </Dialog>
+        </>
+      ) : !session ? (
         <p className="px-5 py-4 text-[13px] leading-relaxed text-fg-subtle">
           Select a repository to see its details.
         </p>

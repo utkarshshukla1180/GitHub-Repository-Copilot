@@ -17,6 +17,7 @@ from vector_store import (
     collection_point_count,
 )
 import chunk_store
+import repo_graph
 
 
 def index_repository(url, collection_name):
@@ -92,6 +93,7 @@ def index_repository(url, collection_name):
 
     # Drop any cache built before this collection was populated.
     chunk_store.invalidate(collection_name)
+    repo_graph.invalidate(collection_name)
 
     return len(all_chunks)
 

@@ -2,6 +2,7 @@ import axios, { AxiosError } from 'axios'
 import { supabase } from '@/lib/supabase'
 import type { CloneRequest, CloneResponse, Session } from '@/types/Session'
 import type { ChatRequest, ChatResponse } from '@/types/Chat'
+import type { RepoGraph } from '@/types/Graph'
 
 // Base URL resolves to the FastAPI backend. In dev this is proxied via vite.config.ts,
 // in production set VITE_API_BASE_URL to the deployed backend origin.
@@ -164,6 +165,15 @@ export async function fetchSessions(): Promise<Session[]> {
 export async function deleteSession(sessionId: string): Promise<void> {
   try {
     await apiClient.delete(`/chats/${sessionId}`)
+  } catch (error) {
+    throw classifyError(error)
+  }
+}
+
+export async function fetchRepoGraph(chatId: string): Promise<RepoGraph> {
+  try {
+    const { data } = await apiClient.get<RepoGraph>(`/chats/${chatId}/graph`)
+    return data
   } catch (error) {
     throw classifyError(error)
   }
